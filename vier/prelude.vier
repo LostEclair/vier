@@ -1,0 +1,10 @@
+;;;; VIER IS A -*- lisp -*-
+
+;;;; This file is loaded at startup.
+
+;;;; Implementation details availible @ ../hh/prelude.hh
+;;;;                                  , ../cc/prelude.cc
+
+
+
+;;;; prelude.vier ends here

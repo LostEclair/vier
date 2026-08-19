@@ -1,0 +1,9 @@
+;;;; -*- lisp -*-
+
+(t! "'head is giving back the head"
+    (eq (head '(s . o)) 's))
+(t! "'rest returns the rest of the list"
+    (eq (rest '(s . o)) 'o))
+
+;;; t-p! second, third,
+;;;      as well as car's and cdr's

@@ -1,0 +1,15 @@
+vier_sources += files(
+  'cons.cc'
+, 'nullp.cc'
+, 'list.cc'
+, 'eq.cc'
+, 'gt.cc'
+, 'lte.cc'
+, 'lt.cc'
+, 'div.cc'
+, 'mul.cc'
+, 'sub.cc'
+, 'add.cc'
+, 'princ.cc'
+, 'egg.cc'
+)

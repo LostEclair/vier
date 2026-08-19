@@ -1,0 +1,2 @@
+#+TITLE: Half assed, half vibecoded lisp i wrote while i was drunk
+TBD: README
