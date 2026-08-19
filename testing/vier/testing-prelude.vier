@@ -1,4 +1,6 @@
 ;;;; -*- lisp -*-
 
-(defun t! (d v)                         ; Does the testing stuff
-  t)
+(defun t! (d v)
+  (if v
+      (princ "OK" d)
+    (princ "FAIL" d)))

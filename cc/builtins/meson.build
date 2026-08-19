@@ -4,6 +4,7 @@ vier_sources += files(
 , 'list.cc'
 , 'eq.cc'
 , 'gt.cc'
+, 'gte.cc'
 , 'lte.cc'
 , 'lt.cc'
 , 'div.cc'
@@ -12,4 +13,6 @@ vier_sources += files(
 , 'add.cc'
 , 'princ.cc'
 , 'egg.cc'
+, 'headrest.cc'
+, 'not.cc'
 )

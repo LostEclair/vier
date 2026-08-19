@@ -299,22 +299,36 @@ Eval::Eval() {
                  std::make_shared<BuiltinFunc>(&Vier::Builtins::builtinMul));
   globalEnv->set("/",
                  std::make_shared<BuiltinFunc>(&Vier::Builtins::builtinDiv));
+
   globalEnv->set("<",
                  std::make_shared<BuiltinFunc>(&Vier::Builtins::builtinLt));
   globalEnv->set("<=",
                  std::make_shared<BuiltinFunc>(&Vier::Builtins::builtinLte));
   globalEnv->set(">",
                  std::make_shared<BuiltinFunc>(&Vier::Builtins::builtinGt));
+  globalEnv->set(">=",
+                 std::make_shared<BuiltinFunc>(&Vier::Builtins::builtinGte));
   globalEnv->set("=",
                  std::make_shared<BuiltinFunc>(&Vier::Builtins::builtinEq));
+
   globalEnv->set("list",
                  std::make_shared<BuiltinFunc>(&Vier::Builtins::builtinList));
   globalEnv->set("null?",
                  std::make_shared<BuiltinFunc>(&Vier::Builtins::builtinNullp));
   globalEnv->set("cons",
                  std::make_shared<BuiltinFunc>(&Vier::Builtins::builtinCons));
+
+  globalEnv->set("head",
+                 std::make_shared<BuiltinFunc>(&Vier::Builtins::builtinHead));
+  globalEnv->set("rest",
+                 std::make_shared<BuiltinFunc>(&Vier::Builtins::builtinRest));
+
   globalEnv->set("princ",
                  std::make_shared<BuiltinFunc>(&Vier::Builtins::builtinPrinc));
+
+  globalEnv->set("not",
+                 std::make_shared<BuiltinFunc>(&Vier::Builtins::builtinNot));
+
   globalEnv->set("-*-lisp-*-",
                  std::make_shared<BuiltinFunc>(&Vier::Builtins::builtinEgg));
 }
@@ -329,8 +343,9 @@ auto Eval::isTruthy(const std::shared_ptr<Expr> &expr) -> bool {
 }
 
 auto Eval::isSpecialForm(const std::string &name) -> bool {
-  return name == "define" || name == "if" || name == "lambda" ||
-         name == "quote" || name == "quasiquote" || name == "unquote";
+  return name == "define" || name == "defun" || name == "if" ||
+         name == "lambda" || name == "quote" || name == "quasiquote" ||
+         name == "unquote" || name == "progn";
 }
 
 auto Eval::evalSpecialForm(const std::string &name,
@@ -358,28 +373,68 @@ auto Eval::evalSpecialForm(const std::string &name,
     return var;
   }
 
-  if (name == "if") {
-    if (list->items.size() < 4) {
-      throw std::runtime_error("if: expected at least 3 args");
+  if (name == "progn") {
+    std::shared_ptr<Expr> result = std::make_shared<Nil>();
+
+    for (size_t i = 1; i < list->items.size(); ++i) {
+      result = eval(list->items[i], env);
     }
 
-    auto cond = eval(list->items[1], env);
-    if (isTruthy(cond)) {
-      return eval(list->items[2], env);
-    } else {
-      return eval(list->items[3], env);
+    return result;
+  }
+
+  if (name == "defun") {
+    if (list->items.size() < 4)
+      throw std::runtime_error(
+          "defun: expected function name, lambda-list, and body");
+
+    auto name_atom = std::dynamic_pointer_cast<Atom>(list->items[1]);
+    if (!name_atom)
+      throw std::runtime_error("defun: function name must be an atom");
+
+    auto lambda_list = std::dynamic_pointer_cast<List>(list->items[2]);
+    if (!lambda_list)
+      throw std::runtime_error("defun: lambda-list must be a list");
+
+    auto lambda = std::make_shared<Lambda>();
+    lambda->closure = env;
+
+    for (const auto &param : lambda_list->items) {
+      auto atom = std::dynamic_pointer_cast<Atom>(param);
+      if (!atom)
+        throw std::runtime_error("defun: lambda-list parameters must be atoms");
+      lambda->params.push_back(atom->value);
     }
+
+    auto body = std::make_shared<List>();
+    body->items.push_back(std::make_shared<Atom>("progn"));
+    for (size_t i = 3; i < list->items.size(); ++i)
+      body->items.push_back(list->items[i]);
+    lambda->body = body;
+
+    env->set(name_atom->value, lambda);
+
+    return name_atom;
+  }
+
+  if (name == "if") {
+    if (list->items.size() < 4)
+      throw std::runtime_error("if: expected at least 3 args");
+
+    auto cond = eval(list->items[1], env);
+    if (isTruthy(cond))
+      return eval(list->items[2], env);
+    else
+      return eval(list->items[3], env);
   }
 
   if (name == "lambda") {
-    if (list->items.size() < 3) {
+    if (list->items.size() < 3)
       throw std::runtime_error("lambda: expected at least 2 args");
-    }
 
     auto params_list = std::dynamic_pointer_cast<List>(list->items[1]);
-    if (!params_list) {
+    if (!params_list)
       throw std::runtime_error("lambda: first arg must be list");
-    }
 
     auto lambda = std::make_shared<Lambda>();
     lambda->closure = env;
@@ -387,9 +442,8 @@ auto Eval::evalSpecialForm(const std::string &name,
 
     for (const auto &param : params_list->items) {
       auto atom = std::dynamic_pointer_cast<Atom>(param);
-      if (!atom) {
+      if (!atom)
         throw std::runtime_error("lambda: params must be atoms");
-      }
       lambda->params.push_back(atom->value);
     }
 
