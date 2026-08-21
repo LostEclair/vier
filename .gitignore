@@ -1,3 +1,7 @@
 .cache
-build
-compile_commands.json
+overrides.mk
+**.o
+**.d
+.depend
+runvier
+.clangd

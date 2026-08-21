@@ -8,21 +8,18 @@ auto repl(Vier::Parser::Eval &) -> void;
 auto evalPrelude(Vier::Parser::Eval &) -> void;
 
 auto main(void) -> int {
-  Vier::Messages::say("Vier version {}.{}.{}", Vier::Version::major,
-                      Vier::Version::minor, Vier::Version::patch);
-  Vier::Messages::say("This project is subject of the MIT license.");
-
   Vier::Parser::Eval evaluator;
   ::repl(evaluator);
 
   return 0;
 }
 
+// TBD: Introduce RL
 auto repl(Vier::Parser::Eval &evaluator) -> void {
   auto evalEnv = evaluator.getGlobalEnv();
 
   try {
-    Vier::Messages::say("Evaluating prelude...");
+    // Vier::Messages::say("Evaluating prelude...");
     evalPrelude(evaluator);
   } catch (const std::exception &e) {
     Vier::Messages::say("E: failed to load prelude: {}", e.what());

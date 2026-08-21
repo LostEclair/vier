@@ -1,7 +1,9 @@
 #include <Vier/builtins.hh>
 #include <Vier/parser.hh>
+#include <Vier/version.hh>
 #include <cctype>
 #include <cmath>
+#include <format>
 #include <functional>
 #include <iostream>
 #include <memory>
@@ -329,8 +331,17 @@ Eval::Eval() {
   globalEnv->set("not",
                  std::make_shared<BuiltinFunc>(&Vier::Builtins::builtinNot));
 
-  globalEnv->set("-*-lisp-*-",
-                 std::make_shared<BuiltinFunc>(&Vier::Builtins::builtinEgg));
+  globalEnv->set("si:version",
+                 std::make_shared<String>(Vier::Version::versionString));
+  globalEnv->set("si:version-major",
+                 std::make_shared<Number>(Vier::Version::major, true));
+  globalEnv->set("si:version-minor",
+                 std::make_shared<Number>(Vier::Version::minor, true));
+  globalEnv->set("si:version-patch",
+                 std::make_shared<Number>(Vier::Version::patch, true));
+
+  globalEnv->set("si:quit",
+                 std::make_shared<BuiltinFunc>(&Vier::Builtins::builtinQuit));
 }
 
 auto Eval::getGlobalEnv() -> std::shared_ptr<Env> { return globalEnv; }

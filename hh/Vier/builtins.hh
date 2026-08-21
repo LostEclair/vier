@@ -26,7 +26,7 @@ DEFBUILTIN(Head);
 DEFBUILTIN(Rest);
 DEFBUILTIN(Princ);
 DEFBUILTIN(Not);
+DEFBUILTIN(Quit);
 DEFBUILTIN(Egg);
 #undef DEFBUILTIN
-
 } // namespace Vier::Builtins
